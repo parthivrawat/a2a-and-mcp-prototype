@@ -1,0 +1,33 @@
+# Git and IDE
+.git
+.gitignore
+.cursor
+.vscode
+*.swp
+*.swo
+
+# Local env (use docker-compose env or secrets)
+.env
+.env.*
+!.env.example
+
+# Build artifacts
+*.exe
+bin/
+dist/
+
+# Tests and coverage (not needed in image)
+*_test.go
+**/testdata/
+coverage.out
+coverage.html
+
+# Docs and scripts (optional: include if needed at runtime)
+*.md
+scripts/
+Makefile
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore
