@@ -1,0 +1,28 @@
+# A2A + MCP MVP - Docker Compose
+# Usage: docker compose up -d   or   make docker-up
+
+services:
+  mvp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mvp-server:latest
+    container_name: mvp-server
+    ports:
+      - "${PORT:-8080}:8080"
+    env_file:
+      - .env
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8080"
+      # Override agent endpoints when running single service (self + mock endpoints)
+      ORCHESTRATOR_ENDPOINT: "http://mvp-server:8080"
+      RESEARCH_AGENT_ENDPOINT: "${RESEARCH_AGENT_ENDPOINT:-http://mvp-server:8080}"
+      DATA_AGENT_ENDPOINT: "${DATA_AGENT_ENDPOINT:-http://mvp-server:8080}"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped

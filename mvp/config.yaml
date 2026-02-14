@@ -1,0 +1,55 @@
+# A2A + MCP MVP Configuration
+# Override with environment variables (see .env.example)
+
+server:
+  port: 8080
+  host: "localhost"
+  read_timeout_ms: 30000
+  write_timeout_ms: 30000
+
+agents:
+  orchestrator:
+    endpoint: "http://localhost:8080"
+    max_concurrent_tasks: 10
+  research:
+    endpoint: "http://localhost:9001"
+    capabilities: ["web_search", "summarization"]
+  data:
+    endpoint: "http://localhost:9002"
+    capabilities: ["database_query", "computation"]
+
+mcp:
+  timeout_ms: 30000
+  retry_attempts: 3
+  retry_delay_ms: 1000
+  max_retry_delay_ms: 30000
+  enable_sse: true
+
+resilience:
+  circuit_breaker:
+    failure_threshold: 5
+    success_threshold: 1
+    open_timeout_sec: 30
+    half_open_max_calls: 1
+
+vector_db:
+  type: "in_memory"
+  embedding_dimension: 1536
+  max_context_length: 4000
+
+logging:
+  level: "info"
+  format: "json"
+  include_request_id: true
+
+# Security & hardening (Phase 8)
+security:
+  max_body_bytes: 1048576          # 1MB
+  require_json_post: false         # set true to require Content-Type: application/json for POST/PUT/PATCH
+  cors_origins: []                 # e.g. ["https://app.example.com"]; empty = no CORS
+  cors_allow_methods: ["GET", "POST", "OPTIONS"]
+  cors_allow_headers: ["Content-Type", "X-Request-ID"]
+  csp: ""                          # empty = default restrictive CSP
+  rate_limit_enabled: false        # set true to enable token-bucket rate limiting
+  rate_limit_rps: 100
+  rate_limit_burst: 150

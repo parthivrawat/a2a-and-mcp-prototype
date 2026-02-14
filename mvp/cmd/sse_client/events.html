@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP Agent Events (SSE)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 1rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.25rem; }
+    #url { width: 100%; box-sizing: border-box; padding: 0.5rem; margin: 0.5rem 0; }
+    button { padding: 0.5rem 1rem; cursor: pointer; }
+    #status { margin: 0.5rem 0; padding: 0.5rem; border-radius: 4px; }
+    #status.connected { background: #d4edda; }
+    #status.disconnected { background: #f8d7da; }
+    #events { margin-top: 1rem; border: 1px solid #ddd; border-radius: 4px; max-height: 60vh; overflow-y: auto; }
+    .event { padding: 0.75rem; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+    .event:last-child { border-bottom: none; }
+    .event-type { font-weight: 600; color: #0d6efd; }
+    .event-time { color: #6c757d; font-size: 0.8rem; }
+    .event-data { margin-top: 0.25rem; white-space: pre-wrap; word-break: break-all; }
+    .error { color: #dc3545; }
+  </style>
+</head>
+<body>
+  <h1>MCP Agent Events (SSE)</h1>
+  <label for="url">Server base URL:</label>
+  <input type="text" id="url" value="http://localhost:8080" placeholder="http://localhost:8080">
+  <br>
+  <button id="connect">Connect</button>
+  <button id="disconnect">Disconnect</button>
+  <div id="status" class="disconnected">Disconnected</div>
+  <div id="events"></div>
+
+  <script>
+    let source = null;
+    const urlEl = document.getElementById('url');
+    const statusEl = document.getElementById('status');
+    const eventsEl = document.getElementById('events');
+    const connectBtn = document.getElementById('connect');
+    const disconnectBtn = document.getElementById('disconnect');
+
+    function addEvent(type, data, timestamp, id) {
+      const div = document.createElement('div');
+      div.className = 'event';
+      let dataStr = '';
+      if (data && typeof data === 'object') {
+        dataStr = JSON.stringify(data, null, 2);
+      }
+      div.innerHTML =
+        '<span class="event-type">' + escapeHtml(type) + '</span> ' +
+        (id ? '<span class="event-time">' + escapeHtml(id) + '</span> ' : '') +
+        (timestamp ? '<span class="event-time">' + escapeHtml(timestamp) + '</span>' : '') +
+        (dataStr ? '<pre class="event-data">' + escapeHtml(dataStr) + '</pre>' : '');
+      eventsEl.appendChild(div);
+      eventsEl.scrollTop = eventsEl.scrollHeight;
+    }
+
+    function escapeHtml(s) {
+      const el = document.createElement('div');
+      el.textContent = s;
+      return el.innerHTML;
+    }
+
+    function setStatus(connected, message) {
+      statusEl.textContent = message || (connected ? 'Connected' : 'Disconnected');
+      statusEl.className = connected ? 'connected' : 'disconnected';
+    }
+
+    function connect() {
+      if (source) {
+        source.close();
+        source = null;
+      }
+      const base = (urlEl.value || '').trim().replace(/\/$/, '');
+      if (!base) {
+        setStatus(false, 'Enter server URL');
+        return;
+      }
+      const eventsUrl = base + '/mcp/events';
+      setStatus(true, 'Connecting…');
+      try {
+        source = new EventSource(eventsUrl);
+        source.onopen = function () {
+          setStatus(true, 'Connected');
+        };
+        source.onerror = function () {
+          setStatus(false, 'Connection error or closed');
+        };
+        source.onmessage = function (e) {
+          try {
+            const ev = JSON.parse(e.data);
+            addEvent(ev.type || 'message', ev.data, ev.timestamp, ev.id);
+          } catch (err) {
+            addEvent('error', { parseError: err.message, raw: e.data }, null, null);
+          }
+        };
+      } catch (err) {
+        setStatus(false, 'Error: ' + err.message);
+      }
+    }
+
+    function disconnect() {
+      if (source) {
+        source.close();
+        source = null;
+      }
+      setStatus(false, 'Disconnected');
+    }
+
+    connectBtn.addEventListener('click', connect);
+    disconnectBtn.addEventListener('click', disconnect);
+  </script>
+</body>
+</html>
