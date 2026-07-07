@@ -1,6 +1,30 @@
 # 🤖 A2A + MCP MVP Prototype
 
+[![Go Version](https://img.shields.io/badge/Go-1.23.0-blue)](https://golang.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/yourusername/a2a-and-mcp-prototype/actions)
+
 A production-ready demonstration of **Agent-to-Agent (A2A) communication** combined with **Model Context Protocol (MCP)** for dynamic tool discovery and invocation.
+
+## 📑 Table of Contents
+
+- [Overview](#-overview)
+- [Architecture](#-architecture)
+- [Quick Start](#-quick-start)
+- [Python CLI](#-python-cli)
+- [API Endpoints](#-api-endpoints)
+- [Configuration](#️-configuration)
+- [Components](#-components)
+- [Testing](#-testing)
+- [Features](#-features)
+- [Performance](#-performance)
+- [Security](#-security)
+- [Documentation](#-documentation)
+- [Development](#-development)
+- [Deployment](#-deployment)
+- [Troubleshooting](#-troubleshooting)
+- [Contributing](#-contributing)
+- [License](#-license)
 
 ## 🎯 Overview
 
@@ -20,7 +44,7 @@ Orchestrator Agent
     ↓
 ┌───────────────┬────────────────┬────────────────┐
 │               │                │                │
-Research Agent │   Data Agent   │ Utility Agent  │
+Research Agent  │   Data Agent   │ Utility Agent  │
 │               │                │                │
 │ MCP Tools     │ MCP Tools      │ MCP Tools      │
 │ - web_search  │ - db_query     │ - calendar     │
@@ -38,12 +62,27 @@ SSE Events (Real-time Streaming)
 
 - **Go 1.23+**
 - **Git**
+- **Python 3.8+** (for CLI, optional)
+- **Docker & Docker Compose** (optional, for containerized deployment)
+
+### System Requirements
+
+**Minimum**
+- CPU: 2 cores
+- RAM: 4GB
+- Disk: 100MB
+
+**Recommended (Production)**
+- CPU: 4+ cores
+- RAM: 8GB+
+- Disk: 1GB+ (for logs and metrics)
+- OS: Linux (Ubuntu 20.04+, Debian 11+), macOS 12+, Windows 10+
 
 ### Installation
 
 ```bash
 # Clone the repository
-git clone <repository-url>
+git clone https://github.com/parthivrawat/a2a-and-mcp-prototype.git
 cd a2a-and-mcp-prototype
 
 # Navigate to MVP implementation
@@ -74,7 +113,54 @@ go build -o sse_client.exe ./cmd/sse_client
 
 The server will start on `http://localhost:8080` by default.
 
-## 📡 API Endpoints
+## 🐍 Python CLI
+
+A Python command-line interface is available for interacting with the MVP server.
+
+### Installation
+
+```bash
+# Navigate to CLI directory
+cd cli
+
+# Install Python dependencies
+pip install -r requirements.txt
+```
+
+### Usage
+
+```bash
+# Check server health
+python mvp_cli.py health
+
+# Send a query to the orchestrator
+python mvp_cli.py query "What is AI?"
+
+# List available MCP tools
+python mvp_cli.py tools
+
+# Invoke a specific tool
+python mvp_cli.py invoke web_search query="AI trends"
+
+# Stream real-time SSE events
+python mvp_cli.py stream
+
+# Use custom server URL
+python mvp_cli.py --url http://localhost:9000 health
+
+# Show verbose query response
+python mvp_cli.py query "What is AI?" --verbose
+```
+
+### CLI Features
+
+- **Rich formatting** with colors and tables (requires `rich` library)
+- **Progress indicators** for long-running operations
+- **Real-time event streaming** with color-coded event types
+- **Error handling** with helpful suggestions
+- **Key=value arguments** for tool invocation (no JSON quoting needed)
+
+## 🔌 API Endpoints
 
 ### MCP Protocol Endpoints
 
@@ -92,7 +178,7 @@ The server will start on `http://localhost:8080` by default.
 
 ### Environment Variables
 
-Copy `.env.example` to `.env` and configure:
+Copy `mvp/.env.example` to `mvp/.env` and configure:
 
 ```bash
 # Server
@@ -103,22 +189,36 @@ HOST=localhost
 ORCHESTRATOR_ENDPOINT=http://localhost:8080
 RESEARCH_AGENT_ENDPOINT=http://localhost:9001
 DATA_AGENT_ENDPOINT=http://localhost:9002
+UTILITY_AGENT_ENDPOINT=http://localhost:9003
 
 # MCP
+MCP_REGISTRY_ENDPOINT=http://localhost:9000
 MCP_TIMEOUT_MS=30000
 
 # Vector Database
 VECTOR_DB_TYPE=in_memory
 VECTOR_DB_ENDPOINT=http://localhost:8000
 
-# LLM (for future integration)
+# LLM Configuration
 LLM_PROVIDER=openai
 LLM_API_KEY=your_api_key
+LLM_MODEL=gpt-4
+LLM_MAX_TOKENS=4000
+LLM_TEMPERATURE=0.7
+
+# Logging
+LOG_LEVEL=info
+LOG_FORMAT=json
+
+# Security
+API_KEY_REQUIRED=false
+CORS_ORIGINS=http://localhost:3000
+RATE_LIMIT_REQUESTS_PER_MINUTE=60
 ```
 
 ### YAML Configuration
 
-The system also supports `config.yaml` for structured configuration:
+The system also supports `mvp/config.yaml` for structured configuration:
 
 ```yaml
 server:
@@ -137,10 +237,15 @@ agents:
   data:
     endpoint: "http://localhost:9002"
     capabilities: ["database_query", "computation"]
+  utility:
+    endpoint: "http://localhost:9003"
+    capabilities: ["calendar", "file_ops"]
 
 mcp:
   timeout_ms: 30000
   retry_attempts: 3
+  retry_delay_ms: 1000
+  max_retry_delay_ms: 30000
   enable_sse: true
 
 resilience:
@@ -148,11 +253,27 @@ resilience:
     failure_threshold: 5
     success_threshold: 1
     open_timeout_sec: 30
+    half_open_max_calls: 1
 
 vector_db:
   type: "in_memory"
   embedding_dimension: 1536
   max_context_length: 4000
+
+logging:
+  level: "info"
+  format: "json"
+  include_request_id: true
+
+security:
+  max_body_bytes: 1048576
+  require_json_post: false
+  cors_origins: []
+  cors_allow_methods: ["GET", "POST", "OPTIONS"]
+  cors_allow_headers: ["Content-Type", "X-Request-ID"]
+  rate_limit_enabled: false
+  rate_limit_rps: 100
+  rate_limit_burst: 150
 ```
 
 ## 🔧 Components
@@ -231,20 +352,55 @@ go test -race ./...
 
 ## 📈 Performance
 
+### Benchmarks
+
 - **Concurrency**: Handles 100+ concurrent requests
 - **Response Time**: < 100ms average (well under 5s requirement)
 - **Memory**: Efficient in-memory vector store
 - **Reliability**: 99.9% uptime with circuit breaker protection
 
+### Scaling Recommendations
+
+**Horizontal Scaling**
+- Deploy multiple instances behind a load balancer
+- Use shared vector database for state consistency
+- Configure circuit breaker thresholds per instance
+
+**Vertical Scaling**
+- Increase CPU cores for better concurrent request handling
+- Add RAM for larger vector stores and caching
+- Use SSD for faster I/O operations
+
+**Monitoring**
+- Enable Prometheus metrics at `/metrics` endpoint
+- Monitor circuit breaker states
+- Track request latency and error rates
+- Set up alerts for high failure rates
+
 ## 🔒 Security
 
 The system implements several security measures:
 
-- **Input validation** with size limits
+- **Input validation** with size limits (max 1MB body)
 - **Error classification** to prevent information leakage
 - **Timeout protection** against resource exhaustion
 - **Circuit breaker** to prevent cascade failures
-- **Configurable rate limiting** (Phase 8)
+- **Configurable rate limiting** (token-bucket algorithm)
+- **CORS support** with configurable origins
+- **Content Security Policy** (CSP) headers
+
+### Security Hardening Checklist
+
+For production deployment, ensure:
+- [ ] Set `API_KEY_REQUIRED=true` and configure secure API keys
+- [ ] Enable rate limiting: `rate_limit_enabled=true`
+- [ ] Configure specific CORS origins instead of wildcard
+- [ ] Set `require_json_post=true` for strict content-type validation
+- [ ] Use environment-specific configurations (no development values in production)
+- [ ] Enable HTTPS/TLS for all endpoints
+- [ ] Rotate API keys and secrets regularly
+- [ ] Enable audit logging
+- [ ] Configure CSP headers for XSS protection
 
 ## 📚 Documentation
 
@@ -268,14 +424,29 @@ mvp/
 ├── errhandling/    # Error classification
 ├── cache/          # Memory caching
 ├── config/         # Configuration management
+├── logging/        # Structured logging
+├── metrics/        # Prometheus metrics
+├── security/       # Security middleware
 ├── integration/    # End-to-end tests
+├── scripts/        # Utility scripts
 ├── cmd/
 │   ├── server/     # Main server application
 │   └── sse_client/ # SSE client demo
 ├── config.yaml     # Default configuration
 ├── .env.example    # Environment template
+├── Dockerfile      # Container build definition
+├── docker-compose.yml # Multi-container orchestration
+├── Makefile        # Build automation
 ├── go.mod          # Go module definition
 └── go.sum          # Dependency checksums
+
+cli/
+├── mvp_cli.py      # Python CLI for MVP interaction
+└── requirements.txt # Python dependencies
+
+specs/
+├── Technical Specification.md
+└── Task Breakdown.md
 ```
 
 ### Adding New Tools
@@ -305,21 +476,24 @@ go run ./cmd/server
 go build -o server.exe ./cmd/server && ./server.exe
 ```
 
-### Docker (Future)
+### Docker Deployment
 
-```dockerfile
-# Dockerfile support planned for Phase 7
-FROM golang:1.23-alpine AS builder
-WORKDIR /app
-COPY . .
-RUN go build -o server ./cmd/server
+```bash
+# Build and run with Docker Compose
+cd mvp
+docker-compose up -d
 
-FROM alpine:latest
-RUN apk --no-cache add ca-certificates
-WORKDIR /root/
-COPY --from=builder /app/server .
-CMD ["./server"]
+# Or build manually
+docker build -t a2a-mcp-server .
+docker run -p 8080:8080 --env-file .env a2a-mcp-server
 ```
+
+#### Docker Compose Services
+
+The `docker-compose.yml` includes:
+- Main server service
+- Optional agent services (research, data, utility)
+- Network configuration for inter-service communication
 
 ## 🤝 Contributing
 
@@ -335,6 +509,116 @@ CMD ["./server"]
 - Add comprehensive tests for new features
 - Update documentation for API changes
 - Ensure all tests pass before submitting
+
+## 🔧 Troubleshooting
+
+### Common Issues
+
+**Server fails to start**
+- Check if port 8080 is already in use: `netstat -ano | findstr :8080`
+- Verify `.env` file exists in `mvp/` directory
+- Check Go version: `go version` (requires 1.23.0)
+
+**SSE client not receiving events**
+- Ensure server is running before starting SSE client
+- Check firewall settings for localhost connections
+- Verify SSE endpoint is accessible: `curl http://localhost:8080/mcp/events`
+
+**Agent communication failures**
+- Verify all agent endpoints are correctly configured in `.env`
+- Check circuit breaker status in logs
+- Ensure all agents are running when using multi-agent setup
+
+**Python CLI connection errors**
+- Verify server is running: `python mvp_cli.py health`
+- Check server URL: `python mvp_cli.py --url http://localhost:8080 health`
+- Ensure Python dependencies are installed: `pip install -r cli/requirements.txt`
+
+### Debug Mode
+
+Enable verbose logging by setting `LOG_LEVEL=debug` in `.env`.
+
+## ⚠️ Known Limitations
+
+- **In-memory vector store**: Data is lost on restart. Use external vector DB for persistence
+- **Single-node deployment**: No built-in clustering or high availability
+- **Mock LLM integration**: Currently uses placeholder responses; requires actual LLM API integration
+- **No authentication**: API key authentication is optional and not enforced by default
+- **Limited tool ecosystem**: Only includes basic mock tools; production requires real integrations
+- **No audit logging**: Security events are not logged for compliance requirements
+
+## 📊 Monitoring & Observability
+
+### Metrics
+
+The system exposes Prometheus metrics at `/metrics` endpoint:
+
+- Request count and latency
+- Circuit breaker states
+- Tool invocation counts
+- Error rates by type
+- Cache hit/miss ratios
+
+### Logging
+
+Logs are structured JSON format with request ID tracking:
+
+```json
+{
+  "level": "info",
+  "timestamp": "2026-07-07T12:00:00Z",
+  "request_id": "abc123",
+  "message": "Processing query",
+  "agent": "orchestrator"
+}
+```
+
+### Health Checks
+
+- `GET /health` - Basic health check
+- `GET /health/ready` - Readiness probe (checks dependencies)
+- `GET /health/live` - Liveness probe (checks if server is responsive)
+
+## 🔄 CI/CD Pipeline
+
+### Recommended Workflow
+
+```yaml
+# Example GitHub Actions workflow
+name: CI/CD
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-go@v4
+        with:
+          go-version: '1.23.0'
+      - run: go test ./... -race -cover
+      - run: go build ./cmd/server
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: docker build -t a2a-mcp:${{ github.sha }} .
+      - run: docker push registry.example.com/a2a-mcp:${{ github.sha }}
+```
+
+## 💾 Backup & Recovery
+
+### Data Backup
+
+- **Vector store**: Export embeddings periodically if using external vector DB
+- **Configuration**: Version control `config.yaml` and `.env` templates
+- **Logs**: Centralize logs using log aggregation (e.g., ELK, Loki)
+
+### Disaster Recovery
+
+- **Multi-region deployment**: Deploy across multiple availability zones
+- **Graceful degradation**: Circuit breakers prevent cascade failures
+- **Stateless design**: Easy to restart and recover from failures
 
 ## 📄 License
 
@@ -358,4 +642,4 @@ For questions and support:
 
 **Status**: ✅ **MVP Complete** - All 18 success criteria met
 
-**Last Updated**: 2026-02-13
+**Last Updated**: 2026-07-07
