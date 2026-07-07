@@ -1,0 +1,4 @@
+requests>=2.31.0
+sseclient-py>=1.7.0
+colorama>=0.4.6
+rich>=13.0.0
