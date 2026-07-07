@@ -34,12 +34,9 @@ func (WebSearchTool) Metadata() ToolDef {
 func (WebSearchTool) Invoke(ctx context.Context, arguments map[string]any) ([]ContentItem, bool, error) {
 	query, err := ValidateRequiredString(arguments, "query")
 	if err != nil {
-		return []ContentItem{{Type: "text", Text: err.Error()}}, true, nil
+		return ErrorContent(err.Error()), true, nil
 	}
-	maxResults := OptionalInt(arguments, "max_results", 5)
-	if maxResults < 1 || maxResults > 20 {
-		maxResults = 5
-	}
+	maxResults := ClampInt(OptionalInt(arguments, "max_results", 5), 1, 20)
 	// Mock result
 	text := fmt.Sprintf("Mock web search for: %q\n\nReturned %d mock result(s).\n"+
 		"1. Example result 1 (mock)\n2. Example result 2 (mock)\n3. Example result 3 (mock)",

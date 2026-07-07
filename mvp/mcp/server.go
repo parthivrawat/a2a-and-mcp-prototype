@@ -98,7 +98,7 @@ func (s *Server) handleTools(w http.ResponseWriter, req *http.Request) {
 	cursor := req.URL.Query().Get("cursor")
 	limit := 0
 	if l := req.URL.Query().Get("limit"); l != "" {
-		if n, _ := parseInt(l); n > 0 {
+		if n, _ := parsePositiveInt(l); n > 0 {
 			limit = n
 		}
 	}
@@ -197,24 +197,14 @@ func (s *Server) writeError(w http.ResponseWriter, code int, message string, dat
 		status = http.StatusInternalServerError
 	}
 	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(struct {
-		JSONRPC string `json:"jsonrpc"`
-		Error   struct {
-			Code    int    `json:"code"`
-			Message string `json:"message"`
-			Data    any    `json:"data,omitempty"`
-		} `json:"error"`
-	}{
-		JSONRPC: "2.0",
-		Error:   struct {
-			Code    int    `json:"code"`
-			Message string `json:"message"`
-			Data    any    `json:"data,omitempty"`
-		}{Code: code, Message: message, Data: data},
-	})
+	errResp := JSONRPCError{JSONRPC: "2.0"}
+	errResp.Error.Code = code
+	errResp.Error.Message = message
+	errResp.Error.Data = data
+	_ = json.NewEncoder(w).Encode(errResp)
 }
 
-func parseInt(s string) (int, error) {
+func parsePositiveInt(s string) (int, error) {
 	var n int
 	for _, c := range s {
 		if c < '0' || c > '9' {

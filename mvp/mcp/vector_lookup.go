@@ -44,12 +44,9 @@ func (t VectorLookupTool) Metadata() ToolDef {
 func (t VectorLookupTool) Invoke(ctx context.Context, arguments map[string]any) ([]ContentItem, bool, error) {
 	query, err := ValidateRequiredString(arguments, "query")
 	if err != nil {
-		return []ContentItem{{Type: "text", Text: err.Error()}}, true, nil
+		return ErrorContent(err.Error()), true, nil
 	}
-	topK := OptionalInt(arguments, "top_k", 5)
-	if topK < 1 || topK > 50 {
-		topK = 5
-	}
+	topK := ClampInt(OptionalInt(arguments, "top_k", 5), 1, 50)
 	namespace := OptionalString(arguments, "namespace", "default")
 
 	if t.Store != nil && t.Embedder != nil {

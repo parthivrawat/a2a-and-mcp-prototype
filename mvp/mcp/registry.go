@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"sort"
 	"sync"
 )
 
@@ -71,13 +72,7 @@ func (r *Registry) ListWithCursor(cursor string, limit int) ([]ToolDef, string) 
 	r.mu.RUnlock()
 	// simple ordering by name; cursor is last seen name
 	// sort for stable pagination
-	for i := 0; i < len(names); i++ {
-		for j := i + 1; j < len(names); j++ {
-			if names[j] < names[i] {
-				names[i], names[j] = names[j], names[i]
-			}
-		}
-	}
+	sort.Strings(names)
 	start := 0
 	for i, n := range names {
 		if n == cursor {

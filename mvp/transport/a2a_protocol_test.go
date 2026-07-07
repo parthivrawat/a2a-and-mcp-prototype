@@ -97,7 +97,7 @@ func TestClient_SendMessageWithParams_RPCError(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(a2a.MessageSendResultDecoded{
 			JSONRPC: "2.0",
 			ID:      "1",
-			Error:   &a2a.RPCErr{Code: -32600, Message: "Invalid request"},
+			Error:   &a2a.RPCError{Code: -32600, Message: "Invalid request"},
 		})
 	}))
 	defer server.Close()

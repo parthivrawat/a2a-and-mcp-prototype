@@ -90,3 +90,13 @@ type ContentItem struct {
 	Data     string `json:"data,omitempty"`
 	MimeType string `json:"mimeType,omitempty"`
 }
+
+// JSONRPCError represents a JSON-RPC 2.0 error response.
+type JSONRPCError struct {
+	JSONRPC string `json:"jsonrpc"`
+	Error   struct {
+		Code    int    `json:"code"`
+		Message string `json:"message"`
+		Data    any    `json:"data,omitempty"`
+	} `json:"error"`
+}

@@ -45,3 +45,19 @@ func OptionalInt(arguments map[string]any, key string, defaultVal int) int {
 		return defaultVal
 	}
 }
+
+// ErrorContent creates a ContentItem representing an error message.
+func ErrorContent(message string) []ContentItem {
+	return []ContentItem{{Type: "text", Text: message}}
+}
+
+// ClampInt clamps value between min and max inclusive.
+func ClampInt(value, min, max int) int {
+	if value < min {
+		return min
+	}
+	if value > max {
+		return max
+	}
+	return value
+}

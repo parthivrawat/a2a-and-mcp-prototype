@@ -34,12 +34,9 @@ func (SummarizeTool) Metadata() ToolDef {
 func (SummarizeTool) Invoke(ctx context.Context, arguments map[string]any) ([]ContentItem, bool, error) {
 	text, err := ValidateRequiredString(arguments, "text")
 	if err != nil {
-		return []ContentItem{{Type: "text", Text: err.Error()}}, true, nil
+		return ErrorContent(err.Error()), true, nil
 	}
-	maxSentences := OptionalInt(arguments, "max_sentences", 3)
-	if maxSentences < 1 || maxSentences > 20 {
-		maxSentences = 3
-	}
+	maxSentences := ClampInt(OptionalInt(arguments, "max_sentences", 3), 1, 20)
 	// Mock summary: echo first 100 chars + placeholder
 	inputPreview := text
 	if len(inputPreview) > 100 {

@@ -13,14 +13,14 @@ type JSONRPCRequest struct {
 
 // JSONRPCResponse represents a JSON-RPC 2.0 response (result or error).
 type JSONRPCResponse struct {
-	JSONRPC string  `json:"jsonrpc"`
-	ID      any     `json:"id,omitempty"`
-	Result  any     `json:"result,omitempty"`
-	Error   *RPCErr `json:"error,omitempty"`
+	JSONRPC string    `json:"jsonrpc"`
+	ID      any       `json:"id,omitempty"`
+	Result  any       `json:"result,omitempty"`
+	Error   *RPCError `json:"error,omitempty"`
 }
 
-// RPCErr is the JSON-RPC 2.0 error object.
-type RPCErr struct {
+// RPCError is the JSON-RPC 2.0 error object.
+type RPCError struct {
 	Code    int         `json:"code"`
 	Message string      `json:"message"`
 	Data    interface{} `json:"data,omitempty"`
@@ -54,8 +54,8 @@ func NewMessageSendRequest(id any, params MessageSendParams) JSONRPCRequest {
 // MessageSendResultDecoded is used when unmarshaling JSON-RPC response
 // so that Result is decoded into Task directly.
 type MessageSendResultDecoded struct {
-	JSONRPC string            `json:"jsonrpc"`
-	ID      any               `json:"id,omitempty"`
+	JSONRPC string             `json:"jsonrpc"`
+	ID      any                `json:"id,omitempty"`
 	Result  *MessageSendResult `json:"result,omitempty"`
-	Error   *RPCErr           `json:"error,omitempty"`
+	Error   *RPCError          `json:"error,omitempty"`
 }

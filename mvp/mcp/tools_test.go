@@ -70,8 +70,8 @@ func TestWebSearchTool_Invoke_maxResultsClamped(t *testing.T) {
 	if len(content) == 0 {
 		t.Fatal("expected content")
 	}
-	if !strings.Contains(content[0].Text, "5 mock result") {
-		t.Errorf("max_results should be clamped to 5: %s", content[0].Text)
+	if !strings.Contains(content[0].Text, "20 mock result") {
+		t.Errorf("max_results should be clamped to 20: %s", content[0].Text)
 	}
 }
 
